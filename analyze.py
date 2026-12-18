@@ -72,6 +72,24 @@ def evaluate_policy(env, agent, num_episodes=100):
         "lengths": lengths,
     }
 
+def plot_episode_durations(episode_lengths, name="q_learning"):
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    ax.plot(episode_lengths, alpha=0.3, label="episode duration")
+    # Take 100 episode averages and plot them too
+    if len(episode_lengths) >= 100:
+        ma = moving_average(episode_lengths)
+        ax.plot(np.arange(len(ma)) + 99, ma, label="100-episode moving avg")
+    ax.set(xlabel="episode", ylabel="duration (steps)", title="Training episode duration")
+    ax.legend()
+
+    Path(RESULTS_DIR).mkdir(exist_ok=True)
+    path = Path(RESULTS_DIR) / f"{name}_durations.png"
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    print(f"Saved {path}")
+
 
 # helpers
 def moving_average(values, window=100):

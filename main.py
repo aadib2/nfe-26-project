@@ -11,7 +11,7 @@ from config import (
 from env import seed_everything, make_env
 from q_learning_agent import QLearningAgent, q_learning_training_loop
 from dqn_agent import DQNAgent, dqn_training_loop
-from analyze import evaluate_policy, plot_training_curves
+from analyze import evaluate_policy, plot_training_curves, plot_episode_durations
 
 
 def main(agent_name="q"):
@@ -40,6 +40,7 @@ def main(agent_name="q"):
           f"success rate = {results['success_rate']:.2%}")
 
     plot_training_curves(returns, epsilons, name=agent_name)
+    plot_episode_durations(lengths, name=agent_name)
 
 
 if __name__ == "__main__":
