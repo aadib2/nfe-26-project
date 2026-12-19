@@ -17,6 +17,8 @@ SEED = 123
 NUM_EPISODES = 3000
 EVAL_EPISODES = 100
 RESULTS_DIR = "results"
+NUM_SEEDS = 5  # seeds per agent: SEED, SEED+1, ...
+SOLVE_THRESHOLD = 0  # 100-episode avg training return counted as "solved" (positive avg; training return is capped ~5 by eps floor)
 
 # Q-learning hyperparameters
 ALPHA = 0.1
