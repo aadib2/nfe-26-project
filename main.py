@@ -16,7 +16,25 @@ from dqn_agent import DQNAgent, dqn_training_loop
 from analyze import evaluate_policy, make_comparison
 
 
-def main(agent_name="q", seed=SEED, num_episodes=NUM_EPISODES):
+def watch(agent, seed, episodes=3):
+    """Run greedy episodes of a trained agent in a live window."""
+    env = make_env(seed + 1, render_mode="human")
+    try:
+        for ep in range(episodes):
+            state, _ = env.reset(seed=20000 + ep)
+            total_reward, steps = 0.0, 0
+            terminated = truncated = False
+            while not (terminated or truncated):
+                action = agent.select_action(state, greedy=True)
+                state, reward, terminated, truncated, _ = env.step(action)
+                total_reward += reward
+                steps += 1
+            print(f"Watch episode {ep + 1}/{episodes}: return = {total_reward:.0f}, steps = {steps}")
+    finally:
+        env.close()
+
+
+def main(agent_name="q", seed=SEED, num_episodes=NUM_EPISODES, watch_episodes=0):
     seed_everything(seed)
     torch.manual_seed(seed)
     env = make_env(seed)
@@ -55,10 +73,13 @@ def main(agent_name="q", seed=SEED, num_episodes=NUM_EPISODES):
     )
     print(f"Saved {path}")
 
+    if watch_episodes > 0:
+        watch(agent, seed, watch_episodes)
 
-def run_seeds(agent_name, num_seeds=NUM_SEEDS, num_episodes=NUM_EPISODES):
+
+def run_seeds(agent_name, num_seeds=NUM_SEEDS, num_episodes=NUM_EPISODES, watch_episodes=0):
     for i in range(num_seeds):
-        main(agent_name, SEED + i, num_episodes)
+        main(agent_name, SEED + i, num_episodes, watch_episodes)
 
 
 if __name__ == "__main__":
@@ -68,8 +89,10 @@ if __name__ == "__main__":
     parser.add_argument("--episodes", type=int, default=NUM_EPISODES)
     parser.add_argument("--compare", action="store_true",
                         help="build comparison figures + summary table from saved runs")
+    parser.add_argument("--watch", type=int, nargs="?", const=3, default=0, metavar="N",
+                        help="after each run, show N greedy episodes in a live window (default 3)")
     args = parser.parse_args()
     if args.compare:
         make_comparison()
     else:
-        run_seeds(args.agent, args.seeds, args.episodes)
+        run_seeds(args.agent, args.seeds, args.episodes, args.watch)

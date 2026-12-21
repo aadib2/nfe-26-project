@@ -14,13 +14,15 @@ def seed_everything(seed: int) -> None:
     np.random.seed(seed)
 
 
-def make_env(seed: int | None = None) -> gym.Env:
+def make_env(seed: int | None = None, render_mode: str = "rgb_array") -> gym.Env:
     """Create a Taxi-v4 env and seed its RNG via the first reset.
+
+    Use render_mode="human" to open a live pygame window (for watching a trained agent).
 
     Use separate instances for training and evaluation so evaluation episodes
     never disturb the training env's RNG stream.
     """
-    env = gym.make(ENV_ID, render_mode="rgb_array")
+    env = gym.make(ENV_ID, render_mode=render_mode)
     if seed is not None:
         env.reset(seed=seed)
         env.action_space.seed(seed)
